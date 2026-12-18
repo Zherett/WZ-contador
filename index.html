@@ -768,7 +768,7 @@
         
         const DURATION_MS = 10 * 60 * 1000; // 10 minutos por mapa
         const OFFSET_BLOCKS = 1; // Calibragem dos blocos de horário
-        const DELAY_OFFSET_MS = 29500; // Ajuste de +30s (de -500ms para +29500ms) para sincronização
+        const DELAY_OFFSET_MS = -30500; // Ajuste de -1min (de +29500ms para -30500ms) para sincronização
 
         // Helper para aplicar imagem com gradiente no cartão
         function applyCardBackground(elementId, imageUrl) {
