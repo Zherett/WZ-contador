@@ -994,7 +994,7 @@
         const isTouchDevice = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         const DESKTOP_PIP_W = 150;
         const DESKTOP_PIP_H = 62;
-        const PREFER_VIDEO_PIP_ON_DESKTOP = false; // Standby: mude para true para voltar ao Video PiP no PC
+        const PREFER_VIDEO_PIP_ON_DESKTOP = true; // Standby: mude para false para usar o Document PiP compacto no PC
         let desktopPipWindow = null;
         let pipStream = null;
 
