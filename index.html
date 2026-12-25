@@ -991,8 +991,9 @@
         // (Document PiP fica apenas como último recurso)
         // ==========================================
         const isTouchDevice = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        const DESKTOP_PIP_W = 300;
-        const DESKTOP_PIP_H = 96;
+        const DESKTOP_PIP_W = 150;
+        const DESKTOP_PIP_H = 62;
+        const PREFER_VIDEO_PIP_ON_DESKTOP = false; // Standby: mude para true para voltar ao Video PiP no PC
         let desktopPipWindow = null;
         let pipStream = null;
 
@@ -1115,36 +1116,32 @@
                 body {
                     color: #f3f4f8;
                     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-                    padding: 5px;
+                    padding: 2px;
                     user-select: none;
                 }
                 .hud {
                     height: 100%;
                     display: flex;
                     flex-direction: column;
-                    justify-content: space-between;
-                    background: #12121c;
-                    border: 1px solid rgba(255, 107, 0, 0.4);
-                    border-radius: 8px;
-                    padding: 5px 10px;
+                    justify-content: center;
+                    gap: 2px;
+                    background: #08080d;
+                    border-left: 3px solid #ff6b00;
+                    padding: 3px 6px;
                 }
-                .hud.reb { border-color: rgba(0, 255, 127, 0.5); }
-                .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-                .tag { font-size: 9px; font-weight: 800; letter-spacing: 1px; color: #ff6b00; }
-                .clock { font-size: 9px; color: #888899; font-family: Consolas, monospace; }
+                .hud.reb { border-left-color: #00ff7f; }
+                .row { display: flex; justify-content: center; align-items: center; }
+                .tag, .clock, .foot { display: none; }
                 .map {
-                    font-size: 14px; font-weight: 900; text-transform: uppercase;
+                    font-size: 11px; font-weight: 900; text-transform: uppercase;
                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                    color: #ffffff; line-height: 1.1;
                 }
                 .timer {
                     font-family: Consolas, ui-monospace, monospace;
                     font-size: 22px; font-weight: 900; color: #ff6b00; line-height: 1;
                 }
                 .hud.reb .timer { color: #00ff7f; }
-                .foot { font-size: 10px; color: #9ba1b0; }
-                .foot b { color: #fff; }
-                .rebtxt { font-weight: 700; color: #a855f7; white-space: nowrap; }
-                .hud.reb .rebtxt { color: #00ff7f; }
             `;
             doc.head.appendChild(styleEl);
 
@@ -1169,8 +1166,8 @@
             try {
                 const sx = screen.availLeft || 0;
                 const sy = screen.availTop || 0;
-                const x = sx + screen.availWidth - desktopPipWindow.outerWidth - 12;
-                const y = sy + screen.availHeight - desktopPipWindow.outerHeight - 12;
+                const x = sx + screen.width - desktopPipWindow.outerWidth;
+                const y = sy + screen.height - desktopPipWindow.outerHeight;
                 desktopPipWindow.moveTo(x, y);
             } catch (e) {
                 console.warn('Navegador não permitiu reposicionar o pop-up:', e);
@@ -1212,11 +1209,13 @@
             const canDocPip = 'documentPictureInPicture' in window;
             const canVideoPip = !!document.pictureInPictureEnabled && typeof pipVideo.requestPictureInPicture === 'function';
 
-            // 1. Video PiP (PC e celular): sem barra de navegador
+            if (!isTouchDevice && !PREFER_VIDEO_PIP_ON_DESKTOP && canDocPip) {
+                try { await openDesktopPip(); return; } catch (e) { console.warn('Document PiP falhou:', e); }
+            }
+            // Modo Video PiP (standby no PC, padrão no celular)
             if (canVideoPip) {
                 try { await openVideoPip(); return; } catch (e) { console.warn('Video PiP falhou:', e); }
             }
-            // 2. Último recurso: Document PiP (o navegador exibe barra de título)
             if (canDocPip) {
                 try { await openDesktopPip(); return; } catch (e) { console.warn('Document PiP falhou:', e); }
             }
