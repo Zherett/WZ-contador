@@ -626,6 +626,164 @@
                 padding: 18px 12px;
             }
         }
+
+        /* =========================================================
+           Layout Warzone Stack (Novo) + Standby do Layout Clássico
+           ========================================================= */
+        .layout-hidden {
+            display: none !important;
+        }
+
+        .wz-stack-view {
+            width: 100%;
+            max-width: 680px;
+            margin: 10px auto 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .wz-stack-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9.2;
+            max-height: 390px;
+        }
+
+        .wz-card {
+            position: absolute;
+            width: 72%;
+            aspect-ratio: 16 / 9;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+            overflow: visible;
+        }
+
+        .wz-next-card {
+            top: 0;
+            right: 4%;
+            z-index: 1;
+            filter: brightness(0.75);
+        }
+
+        .wz-current-card {
+            bottom: 0;
+            left: 4%;
+            z-index: 2;
+        }
+
+        .wz-progress-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+        }
+
+        .wz-progress-fill {
+            height: 100%;
+            width: 100%;
+            background: #a5f3fc;
+            box-shadow: 0 0 10px rgba(103, 232, 249, 0.7);
+            transition: width 0.35s linear;
+        }
+
+        .wz-label-box {
+            position: absolute;
+            background: rgba(10, 12, 16, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(4px);
+            padding: 7px 14px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+        }
+
+        .wz-next-label {
+            top: 10%;
+            left: -6%;
+            font-size: clamp(0.78rem, 2.2vw, 1.05rem);
+            font-weight: 700;
+            color: #94a3b8;
+        }
+
+        .wz-next-label .wz-sep {
+            color: #475569;
+            margin: 0 6px;
+        }
+
+        .wz-next-label .wz-map-name {
+            color: #cbd5e1;
+        }
+
+        .wz-current-label {
+            top: 14%;
+            left: -6%;
+            padding: 8px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .wz-current-line1 {
+            font-size: clamp(0.9rem, 2.6vw, 1.25rem);
+            font-weight: 800;
+            line-height: 1.15;
+        }
+
+        .wz-current-tag {
+            color: #67e8f9;
+        }
+
+        .wz-sep {
+            color: #64748b;
+            margin: 0 6px;
+        }
+
+        .wz-current-map-name {
+            color: #ffffff;
+        }
+
+        .wz-current-line2 {
+            font-size: clamp(0.85rem, 2.4vw, 1.15rem);
+            font-weight: 700;
+            color: #cbd5e1;
+            line-height: 1.15;
+        }
+
+        .wz-current-timer {
+            color: #67e8f9;
+            font-family: Consolas, ui-monospace, monospace;
+            font-weight: 800;
+            margin-left: 6px;
+        }
+
+        .wz-rebirth-pill {
+            background: rgba(10, 12, 16, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #cbd5e1;
+        }
+
+        .wz-rebirth-pill span {
+            color: #a855f7;
+            font-family: Consolas, ui-monospace, monospace;
+            margin-left: 6px;
+        }
+
+        .wz-rebirth-pill span.rebirth-status-active {
+            color: #00ff7f;
+        }
     </style>
 </head>
 <body>
@@ -693,8 +851,35 @@
             </div>
         </header>
 
-        <!-- Dashboard dos Mapas (Grid no PC, Stack no Mobile) -->
-        <div class="dashboard-grid">
+        <!-- Exibição Warzone Stack (Novo) -->
+        <div class="wz-stack-view" id="wz-stack-view">
+            <div class="wz-stack-stage">
+                <div class="wz-card wz-next-card" id="wz-next-card">
+                    <div class="wz-label-box wz-next-label">
+                        <span>PRÓXIMO</span><span class="wz-sep">|</span><span class="wz-map-name" id="wz-next-map">Carregando...</span>
+                    </div>
+                </div>
+                <div class="wz-card wz-current-card" id="wz-current-card">
+                    <div class="wz-progress-track">
+                        <div class="wz-progress-fill" id="wz-progress-fill"></div>
+                    </div>
+                    <div class="wz-label-box wz-current-label">
+                        <div class="wz-current-line1">
+                            <span class="wz-current-tag">ATUAL</span><span class="wz-sep">|</span><span class="wz-current-map-name" id="wz-current-map">Carregando...</span>
+                        </div>
+                        <div class="wz-current-line2">
+                            ROTAÇÃO DE MAPAS <span class="wz-current-timer" id="wz-current-timer">00:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="wz-rebirth-pill">
+                Tempo para Rebirth Island: <span id="wz-rebirth-timer">00:00</span>
+            </div>
+        </div>
+
+        <!-- Dashboard dos Mapas (Grid no PC, Stack no Mobile) - Standby -->
+        <div class="dashboard-grid layout-hidden" id="classic-dashboard-grid">
             <!-- Bloco do Mapa Atual -->
             <main class="map-block active current-map-card" id="current-map-block">
                 <div class="label">Mapa Atual</div>
@@ -770,6 +955,16 @@
         const DURATION_MS = 10 * 60 * 1000; // 10 minutos por mapa
         const OFFSET_BLOCKS = 1; // Calibragem dos blocos de horário
         const DELAY_OFFSET_MS = -30500; // Ajuste de -1min (de +29500ms para -30500ms) para sincronização
+        const USE_WZ_STACK_LAYOUT = true; // Standby: mude para false para voltar ao layout clássico
+
+        (function applyLayoutMode() {
+            const wzView = document.getElementById('wz-stack-view');
+            const classicView = document.getElementById('classic-dashboard-grid');
+            if (wzView && classicView) {
+                wzView.classList.toggle('layout-hidden', !USE_WZ_STACK_LAYOUT);
+                classicView.classList.toggle('layout-hidden', USE_WZ_STACK_LAYOUT);
+            }
+        })();
 
         // Helper para aplicar imagem com gradiente no cartão
         function applyCardBackground(elementId, imageUrl) {
@@ -826,7 +1021,26 @@
             }
 
             // Timer do mapa atual
-            document.getElementById('current-timer').innerText = formatTime(msRemainingInBlock);
+            const currentTimerText = formatTime(msRemainingInBlock);
+            document.getElementById('current-timer').innerText = currentTimerText;
+
+            // Atualiza também o layout Warzone Stack
+            const wzCurrentMapEl = document.getElementById('wz-current-map');
+            const wzNextMapEl = document.getElementById('wz-next-map');
+            const wzCurrentTimerEl = document.getElementById('wz-current-timer');
+            const wzProgressFillEl = document.getElementById('wz-progress-fill');
+            const wzCurrentCardEl = document.getElementById('wz-current-card');
+            const wzNextCardEl = document.getElementById('wz-next-card');
+
+            if (wzCurrentMapEl) wzCurrentMapEl.innerText = currentMapObj.name;
+            if (wzNextMapEl) wzNextMapEl.innerText = nextMapObj.name;
+            if (wzCurrentTimerEl) wzCurrentTimerEl.innerText = currentTimerText;
+            if (wzProgressFillEl) {
+                const pct = Math.max(0, Math.min(100, (msRemainingInBlock / DURATION_MS) * 100));
+                wzProgressFillEl.style.width = `${pct.toFixed(2)}%`;
+            }
+            if (wzCurrentCardEl) wzCurrentCardEl.style.backgroundImage = `url('${currentImg}')`;
+            if (wzNextCardEl) wzNextCardEl.style.backgroundImage = `url('${nextImg}')`;
 
             // 3. Lógica do Tempo para o Rebirth Island
             const rebirthIndex = maps.findIndex(m => m.name === "Rebirth Island");
@@ -840,9 +1054,14 @@
             let msUntilRebirth = 0;
             let rebirthTextVal = "ATIVO AGORA";
 
+            const wzRebirthTimerEl = document.getElementById('wz-rebirth-timer');
             if (isRebirth) {
                 rebirthTimerEl.innerText = "ATIVO AGORA";
                 rebirthTimerEl.classList.add('rebirth-status-active');
+                if (wzRebirthTimerEl) {
+                    wzRebirthTimerEl.innerText = "ATIVO AGORA";
+                    wzRebirthTimerEl.classList.add('rebirth-status-active');
+                }
             } else {
                 rebirthTimerEl.classList.remove('rebirth-status-active');
                 
@@ -851,6 +1070,10 @@
                 msUntilRebirth = msRemainingInBlock + ((blocksUntilRebirth - 1) * DURATION_MS);
                 rebirthTextVal = formatTime(msUntilRebirth);
                 rebirthTimerEl.innerText = rebirthTextVal;
+                if (wzRebirthTimerEl) {
+                    wzRebirthTimerEl.classList.remove('rebirth-status-active');
+                    wzRebirthTimerEl.innerText = rebirthTextVal;
+                }
             }
 
             // 4. Atualizar Relógio Local
